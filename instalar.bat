@@ -129,19 +129,29 @@ echo.
 echo    Listo: arrancara solo la proxima vez que enciendas el equipo.
 :sin_inicio
 
+REM --- Arrancarlo YA ---
+REM Sin esto, el instalador termina y no pasa nada visible: quien elige el
+REM arranque automatico se queda esperando un indicador que no aparecera hasta
+REM el proximo reinicio, y cree que la instalacion fallo.
 echo.
 echo  ============================================================
-echo    Listo.
+echo    Instalacion terminada. Arrancando VozFlow...
 echo  ============================================================
 echo.
-echo    Ahora ejecuta VozFlow.bat para empezar a dictar.
-echo    ^(se queda en segundo plano, sin ventana negra^)
+echo    La PRIMERA vez descarga el modelo de voz ^(1,6 GB^): puede
+echo    tardar varios minutos. No cierres nada.
 echo.
-echo    La PRIMERA vez descargara el modelo de voz ^(1,6 GB^) y
-echo    tardara unos minutos. Las siguientes arranca en segundos.
+echo    Cuando termine veras un boton redondo en el borde DERECHO
+echo    de la pantalla. Ese es VozFlow.
 echo.
-echo    Si algo no funciona, ejecuta Diagnostico.bat y comparte
-echo    el resultado para pedir ayuda.
+echo    Entonces: haz clic donde quieras escribir, manten F9,
+echo    habla, y suelta.
+echo.
+set PYTHONPATH=%~dp0src
+start "" ".venv\Scripts\pythonw.exe" -m vozflow
+
+echo    Si pasados unos minutos no aparece el boton, ejecuta
+echo    Diagnostico.bat y comparte el resultado.
 echo.
 pause
 

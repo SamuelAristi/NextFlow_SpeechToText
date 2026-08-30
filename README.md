@@ -38,8 +38,14 @@ Descomprímelo en una carpeta **corta y cercana a la raíz del disco**, por ejem
 dejas en Descargas dentro de OneDrive con carpetas anidadas, la instalación falla a
 medias. El instalador te avisa si detecta este problema.
 
+Ojo: el ZIP de GitHub suele crear una **carpeta dentro de otra con el mismo nombre**.
+Entra hasta la que contiene `instalar.bat`.
+
 **3.** Doble clic en **`instalar.bat`**. Se abrirá una ventana negra que irá descargando
-todo. Tarda varios minutos: déjala trabajar hasta que diga *Listo*.
+todo. Tarda varios minutos.
+
+Al terminar, **VozFlow arranca solo**. Espera a ver el botón redondo en el borde derecho
+de la pantalla: la primera vez tarda unos minutos más porque descarga el modelo de voz.
 
 ---
 
@@ -110,8 +116,12 @@ vuelve a ejecutar `instalar.bat`. Es una limitación de Windows con las rutas la
 **Dice que va por CPU en vez de la tarjeta gráfica.** No tienes GPU NVIDIA, o le faltan
 los controladores. Funciona igual, solo que más lento.
 
-**Pulso F9 y no pasa nada.** Mira el indicador del borde: si dice *Cargando*, espera unos
-segundos. Si no se ve ningún indicador, VozFlow no está corriendo: ábrelo con
+**Pulso F9 y no pasa nada.** Mira el borde derecho de la pantalla. Si no hay ningún
+indicador, VozFlow no está corriendo: doble clic en `VozFlow.bat`. Si el indicador dice
+*Cargando*, espera unos segundos.
+
+**Dije que sí al arranque automático pero no veo nada.** El arranque automático empieza a
+funcionar **a partir del siguiente reinicio**. Para usarlo ahora mismo, doble clic en
 `VozFlow.bat`.
 
 **Lo abrí dos veces por error.** No pasa nada: la segunda se cierra sola y te lo anota en
