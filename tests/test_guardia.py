@@ -72,7 +72,7 @@ A.Transcriber, A.Recorder, A.Injector = FakeTranscriber, FakeRecorder, FakeInjec
 
 cfg = load_config(); cfg.feedback.sounds = False; cfg.overlay.enabled = False
 cfg.streaming.interval_ms = 150
-app = A.App(cfg)
+app = A.App(cfg); app._cargar_modelo()
 
 app.toggle()                       # empieza a grabar
 time.sleep(4.6)                    # deja que el bucle emita 2 trozos
@@ -88,7 +88,7 @@ print("5. el texto acumulado queda completo y en orden     OK")
 
 # ---------- 3. Abortar a mitad por cambio de ventana ----------
 escrito.clear(); ventana[0] = 100
-app2 = A.App(cfg)
+app2 = A.App(cfg); app2._cargar_modelo()
 app2.toggle()
 time.sleep(2.4)                    # da tiempo al primer trozo
 ventana[0] = 777                   # el usuario se cambia de ventana

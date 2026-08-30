@@ -1,3 +1,6 @@
+# Base: lo que necesita VozFlow siempre, con o sin tarjeta grafica.
+# Son unos 200 MB.
+
 # --- ASR local (trae CTranslate2 como dependencia) ---
 faster-whisper>=1.1.0
 
@@ -10,8 +13,3 @@ pynput>=1.7.6
 
 # --- Portapapeles ---
 pyperclip>=1.8.2
-
-# --- Runtime CUDA (Windows: las DLLs quedan en site-packages/nvidia/*/bin) ---
-# CTranslate2 4.5+ requiere cuDNN 9, NO cuDNN 8.
-nvidia-cublas-cu12
-nvidia-cudnn-cu12>=9.0

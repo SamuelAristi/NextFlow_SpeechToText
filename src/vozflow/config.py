@@ -41,8 +41,10 @@ class AudioConfig:
 @dataclass
 class TranscriptionConfig:
     model: str = "large-v3-turbo"
-    device: str = "cuda"
-    compute_type: str = "int8_float16"
+    # "auto" elige tarjeta NVIDIA si la hay, y procesador si no. Es lo que
+    # permite instalar sin los 2 GB de CUDA en equipos sin tarjeta.
+    device: str = "auto"
+    compute_type: str = "auto"
     language: str = "es"
     vad_filter: bool = True
     beam_size: int = 5

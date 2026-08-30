@@ -81,8 +81,12 @@ class App:
 
         self.overlay = self._crear_overlay()
 
-        # Carga el modelo: lento, una sola vez, y queda caliente en VRAM.
-        self.transcriber = Transcriber(cfg.transcription)
+        # El modelo NO se carga aqui. Tarda entre 8 y 30 segundos, y en segundo
+        # plano no hay consola donde avisar: el indicador tiene que aparecer ya,
+        # mostrando que esta cargando, o el usuario cree que no paso nada y
+        # vuelve a abrir el programa.
+        self.transcriber = None
+        self._listo = threading.Event()
 
     def _crear_overlay(self):
         if not self.cfg.overlay.enabled:
@@ -156,6 +160,10 @@ class App:
             self.overlay.set_state("idle")
 
     def _on_press(self) -> None:
+        if not self._listo.is_set():
+            print("[rec] Todavia cargando el modelo, espera unos segundos.")
+            self.overlay.avisar("Cargando modelo...")
+            return
         with self._lock:
             if self.state is not State.IDLE:
                 return
@@ -397,21 +405,36 @@ class App:
             f"inyeccion {inject_ms:.0f} ms | total {asr_ms + inject_ms:.0f} ms"
         )
 
+    def _cargar_modelo(self) -> None:
+        """Carga el modelo sin bloquear la interfaz."""
+        try:
+            self.transcriber = Transcriber(self.cfg.transcription)
+            self._listo.set()
+            self.overlay.set_state("idle")
+            self.overlay.avisar("VozFlow listo")
+            print(f"  Listo. Manten [{self.cfg.hotkey.key}] pulsado y habla.")
+        except Exception as exc:
+            print(f"[error] No se pudo cargar el modelo: {type(exc).__name__}: {exc}")
+            self.overlay.set_state("error")
+            self.overlay.avisar("Error al cargar")
+
     def run(self) -> None:
         cfg = self.cfg
         con_indicador = not isinstance(self.overlay, _SinIndicador)
 
         print()
         print("  " + "=" * 56)
-        print(f"  VozFlow listo. Manten [{cfg.hotkey.key}] pulsado y habla.")
-        print(f"  Motor : {self.transcriber.device}/{self.transcriber.compute_type}"
-              f" | modelo {cfg.transcription.model}")
+        print(f"  VozFlow arrancando. Modelo: {cfg.transcription.model}")
         print(f"  Idioma: {cfg.transcription.language or 'auto'}")
+        print("  Cargando el modelo... el indicador avisara cuando este listo.")
         if con_indicador:
             print("  Indicador: clic = grabar/parar | arrastrar = mover | clic dcho = salir")
         print("  Ctrl+C aqui para salir.")
         print("  " + "=" * 56)
         print()
+
+        self.overlay.set_state("cargando")
+        threading.Thread(target=self._cargar_modelo, daemon=True, name="modelo").start()
 
         try:
             if con_indicador:

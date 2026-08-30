@@ -21,3 +21,7 @@ config.toml
 # Audio y temporales generados por las pruebas
 tests/audio/
 tests/tmp/
+
+# Registro y cerrojo generados al ejecutar
+vozflow.log
+.vozflow.lock

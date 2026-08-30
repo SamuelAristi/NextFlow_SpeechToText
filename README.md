@@ -17,10 +17,12 @@ Para que no te lleves una decepción a mitad de la instalación:
 |---|---|
 | **Sistema** | Solo **Windows** 10 u 11. No hay versión de Mac ni Linux |
 | **Tarjeta gráfica** | Muy recomendable una **NVIDIA**. Sin ella funciona, pero cada dictado tarda 3-4 segundos en vez de menos de 1 |
-| **Descarga** | La primera vez baja unos **2 GB** entre componentes y el modelo de voz. Solo la primera vez |
-| **Espacio** | Unos 4 GB libres en disco |
+| **Descarga** | **~1,9 GB** sin tarjeta NVIDIA, **~3,7 GB** con ella. Solo la primera vez |
+| **Espacio** | 2 GB libres sin NVIDIA, 4 GB con ella |
 
-Si no tienes tarjeta NVIDIA, pruébalo igual: puede que la velocidad te valga.
+El instalador detecta tu tarjeta gráfica. Si no tienes NVIDIA se salta 2 GB de librerías
+que no podrías usar, y VozFlow funciona por procesador: cada dictado tarda 3-4 segundos en
+vez de menos de 1.
 
 ---
 
@@ -43,13 +45,15 @@ todo. Tarda varios minutos: déjala trabajar hasta que diga *Listo*.
 
 ## Cómo se usa
 
-Doble clic en **`VozFlow.bat`**.
+Si durante la instalación dijiste que sí al arranque automático, **no tienes que hacer
+nada**: VozFlow ya está esperando en segundo plano cada vez que enciendes el equipo. Si
+dijiste que no, doble clic en **`VozFlow.bat`**.
 
-La primera vez descarga el modelo de voz (1,6 GB) y tarda unos minutos. Verás un
-indicador girando: mientras se mueva, está trabajando. **No lo cierres.** Las siguientes
-veces arranca en unos segundos.
+VozFlow **no abre ninguna ventana**. Lo único que verás es el indicador en el borde
+derecho de la pantalla. La primera vez descarga el modelo de voz (1,6 GB) y tarda unos
+minutos; el indicador te avisa con **VozFlow listo** cuando pueda usarse.
 
-Cuando aparezca el recuadro que dice **VozFlow listo**:
+Cuando esté listo:
 
 1. Haz clic donde quieras escribir (la caja de mensaje de WhatsApp, por ejemplo)
 2. **Mantén pulsada la tecla `F9`**
@@ -74,12 +78,24 @@ el atajo. Mientras dictas se convierte en una cápsula con la onda de tu voz y d
 
 Puedes **arrastrarlo** para ponerlo donde quieras, y **clic derecho** para cerrar VozFlow.
 
+### Que arranque solo con Windows
+
+El instalador te lo pregunta. Si quieres cambiarlo después:
+
+| Archivo | Qué hace |
+|---|---|
+| `PonerEnInicio.bat` | VozFlow arrancará solo al encender el equipo |
+| `QuitarDelInicio.bat` | Deja de arrancar solo |
+
 ---
 
 ## Si algo no funciona
 
 Ejecuta **`Diagnostico.bat`**, copia todo lo que salga, y compártelo al pedir ayuda. Ese
 informe dice exactamente qué falla.
+
+Como VozFlow corre sin ventana, todo lo que hace queda anotado en el archivo
+**`vozflow.log`** de esta misma carpeta. Ábrelo con el Bloc de notas si algo va mal.
 
 Los problemas más comunes:
 
@@ -94,8 +110,12 @@ vuelve a ejecutar `instalar.bat`. Es una limitación de Windows con las rutas la
 **Dice que va por CPU en vez de la tarjeta gráfica.** No tienes GPU NVIDIA, o le faltan
 los controladores. Funciona igual, solo que más lento.
 
-**Pulso F9 y no pasa nada.** Comprueba que la ventana negra de VozFlow sigue abierta.
-Tiene que quedarse abierta todo el rato.
+**Pulso F9 y no pasa nada.** Mira el indicador del borde: si dice *Cargando*, espera unos
+segundos. Si no se ve ningún indicador, VozFlow no está corriendo: ábrelo con
+`VozFlow.bat`.
+
+**Lo abrí dos veces por error.** No pasa nada: la segunda se cierra sola y te lo anota en
+`vozflow.log`. Solo puede haber una a la vez.
 
 **Se escribe pero le faltan palabras o cambia mayúsculas.** Es el precio de que el texto
 aparezca mientras hablas. Si prefieres que sea exacto, abre `config.toml` con el Bloc de

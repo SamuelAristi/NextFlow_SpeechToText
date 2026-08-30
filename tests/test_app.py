@@ -26,7 +26,7 @@ A.Transcriber, A.Recorder, A.Injector = FakeTranscriber, FakeRecorder, FakeInjec
 cfg = load_config()
 cfg.feedback.sounds = False
 cfg.streaming.enabled = False  # esta suite cubre el modo de pegado unico
-app = A.App(cfg)
+app = A.App(cfg); app._cargar_modelo()
 
 assert type(app.overlay).__name__ == "Overlay", "el indicador deberia estar activo"
 print("1. indicador creado segun config.toml              OK")

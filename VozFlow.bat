@@ -1,8 +1,12 @@
 @echo off
-chcp 65001 >nul
+REM Arranca VozFlow en segundo plano, SIN ventana negra.
+REM
+REM La clave es pythonw.exe: es el mismo Python pero sin consola. El programa se
+REM queda corriendo y lo unico visible es el indicador flotante del borde.
+REM Para cerrarlo: clic derecho en ese indicador.
 cd /d "%~dp0"
 
-if not exist ".venv\Scripts\python.exe" (
+if not exist ".venv\Scripts\pythonw.exe" (
     echo.
     echo  [X] VozFlow no esta instalado todavia.
     echo      Ejecuta primero instalar.bat
@@ -12,7 +16,4 @@ if not exist ".venv\Scripts\python.exe" (
 )
 
 set PYTHONPATH=%~dp0src
-".venv\Scripts\python.exe" -m vozflow %*
-
-REM Si termino con error, dejar la ventana abierta para poder leerlo.
-if errorlevel 1 pause
+start "" ".venv\Scripts\pythonw.exe" -m vozflow %*

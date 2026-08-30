@@ -64,10 +64,27 @@ if exist ".venv\Scripts\python.exe" (
 )
 
 REM --- 3. Instalar dependencias ---
-echo  [3/4] Descargando componentes ^(unos 700 MB, puede tardar varios minutos^)...
+REM Las librerias CUDA son 2 GB y solo sirven con tarjeta NVIDIA. Instalarlas a
+REM todo el mundo obligaba a descargar 2 GB inutiles a quien no la tiene.
+set "TIENE_NVIDIA="
+nvidia-smi -L >nul 2>&1 && set "TIENE_NVIDIA=1"
+
+if defined TIENE_NVIDIA (
+    echo  [3/5] Tarjeta NVIDIA detectada: se instalara la aceleracion por GPU.
+    echo        Descarga total ~2,7 GB. Dictados en menos de 1 segundo.
+) else (
+    echo  [3/5] Sin tarjeta NVIDIA: se omiten 2 GB de librerias que no usarias.
+    echo        Descarga total ~200 MB. Dictados en 3-4 segundos.
+)
 echo.
 ".venv\Scripts\python.exe" -m pip install --upgrade pip --quiet
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
+if not errorlevel 1 if defined TIENE_NVIDIA (
+    echo.
+    echo  [4/5] Descargando aceleracion por GPU ^(~2 GB, varios minutos^)...
+    echo.
+    ".venv\Scripts\python.exe" -m pip install -r requirements-gpu.txt
+)
 if errorlevel 1 (
     echo.
     echo  [X] Fallo la instalacion de componentes. Causas mas probables:
@@ -85,13 +102,32 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM --- 4. Configuracion personal ---
+REM --- 5. Configuracion personal ---
 if not exist "config.toml" (
     copy "config.example.toml" "config.toml" >nul
-    echo  [4/4] Configuracion creada ^(config.toml^).
+    echo  [5/5] Configuracion creada ^(config.toml^).
 ) else (
-    echo  [4/4] Ya tenias configuracion, se respeta.
+    echo  [5/5] Ya tenias configuracion, se respeta.
 )
+
+REM --- Arrancar con Windows ---
+echo.
+echo  ============================================================
+echo    Quieres que VozFlow arranque solo al encender el equipo?
+echo  ============================================================
+echo.
+echo    Se quedaria esperando en segundo plano, sin ventanas.
+echo    Solo verias el indicador en el borde de la pantalla, y F9
+echo    funcionaria siempre sin tener que abrir nada.
+echo.
+echo    Podras quitarlo cuando quieras con QuitarDelInicio.bat
+echo.
+choice /c SN /n /m "   Pulsa S para si, N para no: "
+if errorlevel 2 goto :sin_inicio
+call "%~dp0PonerEnInicio.bat" --silencioso
+echo.
+echo    Listo: arrancara solo la proxima vez que enciendas el equipo.
+:sin_inicio
 
 echo.
 echo  ============================================================
@@ -99,6 +135,7 @@ echo    Listo.
 echo  ============================================================
 echo.
 echo    Ahora ejecuta VozFlow.bat para empezar a dictar.
+echo    ^(se queda en segundo plano, sin ventana negra^)
 echo.
 echo    La PRIMERA vez descargara el modelo de voz ^(1,6 GB^) y
 echo    tardara unos minutos. Las siguientes arranca en segundos.

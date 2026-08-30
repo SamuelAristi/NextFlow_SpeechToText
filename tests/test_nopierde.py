@@ -49,7 +49,7 @@ def dictar(segundos, guion=None):
     """guion: lista de (segundo, ventana) para simular cambios de foco."""
     escrito.clear(); ventana[0] = 100
     portapapeles[0] = "CONTENIDO PREVIO DEL USUARIO"
-    app = A.App(cfg); app.toggle()
+    app = A.App(cfg); app._cargar_modelo(); app.toggle()
     t0 = time.time()
     for cuando, v in (guion or []):
         while time.time() - t0 < cuando: time.sleep(0.02)

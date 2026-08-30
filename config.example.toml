@@ -19,8 +19,8 @@ cola_ms     = 250     # sigue grabando tras soltar, para no cortar la ultima pal
 
 [transcription]
 model        = "large-v3-turbo"   # ~1.6 GB VRAM. Alternativas: "medium", "small"
-device       = "cuda"             # cae a "cpu" automaticamente si CUDA falla
-compute_type = "int8_float16"     # en CPU se fuerza "int8"
+device       = "auto"             # "auto" = NVIDIA si la hay, procesador si no
+compute_type = "auto"             # se ajusta solo al motor elegido
 language     = "es"               # "" = deteccion automatica (mas lento)
 vad_filter   = true               # Silero VAD: recorta silencios antes de transcribir
 beam_size    = 5

@@ -1,0 +1,9 @@
+# Aceleracion por GPU. SOLO tiene sentido con una tarjeta NVIDIA: son ~2 GB de
+# librerias CUDA que en cualquier otro equipo no se llegan a cargar nunca.
+#
+# El instalador detecta la tarjeta y solo instala esto si la encuentra.
+# A mano:  .venv\Scripts\python.exe -m pip install -r requirements-gpu.txt
+#
+# CTranslate2 4.5+ requiere cuDNN 9, NO cuDNN 8.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9.0

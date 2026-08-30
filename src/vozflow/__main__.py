@@ -9,9 +9,12 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 import time
 from pathlib import Path
+
+PROYECTO = Path(__file__).resolve().parents[2]
 
 from .config import load_config
 
@@ -265,12 +268,59 @@ def _transcribe_file(cfg, path: str) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def _unica_instancia():
+    """Impide que VozFlow corra dos veces a la vez.
+
+    Sin consola no hay forma de notar que ya estaba abierto, y dos instancias se
+    pelearian por la misma tecla y escribirian el dictado por duplicado. El
+    cerrojo es un archivo abierto en exclusiva: si otra instancia lo tiene
+    cogido, esta se retira.
+    """
+    import msvcrt
+
+    ruta = PROYECTO / ".vozflow.lock"
+    try:
+        fh = open(ruta, "w")
+        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        return fh
+    except OSError:
+        return None
+    except Exception:
+        return fh  # ante la duda, dejar arrancar
+
+
+def _preparar_salida() -> None:
+    """Deja la salida usable tanto con consola como sin ella.
+
+    Con pythonw.exe (el modo en segundo plano) `sys.stdout` es None: cualquier
+    escritura directa reventaria, y todos los mensajes del programa se
+    perderian, incluidos los errores. Se redirigen a un archivo de registro para
+    que siga habiendo un sitio donde mirar cuando algo falla.
+    """
+    if sys.stdout is None or sys.stderr is None:
+        registro = PROYECTO / "vozflow.log"
+        # En modo anadir, no en escritura: si alguien abre VozFlow por segunda
+        # vez, el modo "w" borraria el registro de la instancia que SI esta
+        # corriendo, que es justo la que interesa cuando algo va mal.
+        try:
+            if registro.exists() and registro.stat().st_size > 1_000_000:
+                registro.unlink()  # no dejar que crezca sin limite
+            fh = open(registro, "a", encoding="utf-8", buffering=1)
+        except Exception:
+            fh = open(os.devnull, "w", encoding="utf-8")
+        sys.stdout = sys.stderr = fh
+        print(f"\n{'=' * 60}\n[log] VozFlow arranca {time.strftime('%Y-%m-%d %H:%M:%S')}")
+        return
+
     # La consola de Windows usa cp1252 por defecto; evita UnicodeEncodeError.
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    _preparar_salida()
 
     parser = argparse.ArgumentParser(prog="vozflow", description="Dictado por voz 100% local.")
     parser.add_argument("--config", metavar="RUTA", help="config.toml alternativo")
@@ -302,7 +352,14 @@ def main(argv: list[str] | None = None) -> int:
 
         from .app import App
 
-        App(cfg).run()
+        cerrojo = _unica_instancia()
+        if cerrojo is None:
+            print("[exit] VozFlow ya esta corriendo. Mira el indicador en el borde.")
+            return 0
+        try:
+            App(cfg).run()
+        finally:
+            cerrojo.close()
         return 0
     except KeyboardInterrupt:
         # Un Ctrl+C durante la carga del modelo es lo mas comun: son ~8 s de

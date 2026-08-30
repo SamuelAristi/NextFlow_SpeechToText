@@ -49,6 +49,32 @@ def _es_muletilla(texto: str) -> bool:
 
 
 class Transcriber:
+    @staticmethod
+    def _elegir_motor(cfg: TranscriptionConfig, verbose: bool) -> tuple[str, str]:
+        """Decide donde correr el modelo.
+
+        Con `device = "auto"` se usa la GPU si de verdad hay una utilizable, y el
+        procesador si no. Es lo que permite instalar VozFlow sin los 2 GB de
+        librerias CUDA en equipos que no tienen tarjeta NVIDIA: sin esto habria
+        que editar la configuracion a mano en cada uno.
+        """
+        device, compute_type = cfg.device.strip().lower(), cfg.compute_type
+
+        if device == "auto":
+            try:
+                import ctranslate2
+
+                device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+            except Exception:
+                device = "cpu"
+            if verbose:
+                donde = "tarjeta grafica NVIDIA" if device == "cuda" else "procesador"
+                print(f"[asr] Motor elegido automaticamente: {donde}.")
+
+        if compute_type.strip().lower() == "auto":
+            compute_type = "int8_float16" if device == "cuda" else "int8"
+        return device, compute_type
+
     def __init__(self, cfg: TranscriptionConfig, verbose: bool = True, warmup: bool = True):
         self.cfg = cfg
 
@@ -59,7 +85,7 @@ class Transcriber:
 
         from faster_whisper import WhisperModel
 
-        device, compute_type = cfg.device, cfg.compute_type
+        device, compute_type = self._elegir_motor(cfg, verbose)
         if verbose:
             print(f"[asr] Cargando '{cfg.model}' en {device}/{compute_type}.")
             print("[asr] Arranque normal ~8 s. La primera vez descarga ~1,6 GB (1-3 min).")

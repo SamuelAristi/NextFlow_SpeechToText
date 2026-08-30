@@ -75,7 +75,7 @@ cfg = load_config(); cfg.feedback.sounds = False; cfg.overlay.enabled = False
 cfg.streaming.interval_ms = 120
 
 escrito.clear(); borrados[0] = 0; portapapeles[0] = "PREVIO"; ventana[0] = 100
-app = A.App(cfg); app.toggle()
+app = A.App(cfg); app._cargar_modelo(); app.toggle()
 time.sleep(2.4)                       # deja que escriba dos trozos
 escrito_antes = "".join(escrito)
 app.cancelar()
