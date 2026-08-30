@@ -1,0 +1,49 @@
+# Configuracion de VozFlow. Reinicia la app tras editar este archivo.
+
+[hotkey]
+# Push-to-talk. Admite tecla suelta ("f9", "ctrl_r") o combinacion ("ctrl+win").
+# Con combinacion: graba mientras TODAS esten pulsadas, para al soltar cualquiera.
+key  = "f9"
+mode = "push_to_talk"
+# Impide que Windows vea la tecla Win mientras dictas. Imprescindible con la
+# escritura en vivo: sin esto el Ctrl+V se convierte en Ctrl+Win+V y abre el
+# historial del portapapeles a mitad del dictado.
+bloquear_win = true
+
+[audio]
+device      = ""      # vacio = microfono por defecto. Acepta parte del nombre: "Realtek"
+sample_rate = 16000   # Whisper trabaja a 16 kHz; no cambiar sin motivo
+max_seconds = 120     # corte automatico de seguridad
+min_seconds = 0.3     # descarta pulsaciones accidentales
+cola_ms     = 250     # sigue grabando tras soltar, para no cortar la ultima palabra
+
+[transcription]
+model        = "large-v3-turbo"   # ~1.6 GB VRAM. Alternativas: "medium", "small"
+device       = "cuda"             # cae a "cpu" automaticamente si CUDA falla
+compute_type = "int8_float16"     # en CPU se fuerza "int8"
+language     = "es"               # "" = deteccion automatica (mas lento)
+vad_filter   = true               # Silero VAD: recorta silencios antes de transcribir
+beam_size    = 5
+
+[injection]
+restore_clipboard = true   # devuelve el portapapeles a su contenido previo
+paste_delay_ms    = 80     # margen para que la app destino lea el portapapeles
+restore_delay_ms  = 400    # espera antes de devolver el portapapeles; protege el final
+
+[feedback]
+sounds = true   # beeps de inicio / fin / error
+
+[overlay]
+enabled = true      # clic = grabar/parar, arrastrar = mover, clic derecho = salir
+modo    = "auto"    # "auto" = punto discreto en reposo, orbe al dictar | "siempre" = orbe fijo
+
+[streaming]
+# Escritura en vivo: el texto va entrando en la app segun hablas.
+# Whisper no es un modelo de streaming, asi que el texto sale por frases: cada
+# vez que haces una pausa se escribe lo dicho hasta ahi. Ponlo en false para
+# volver al pegado unico al soltar la tecla.
+enabled     = true
+mode        = "palabra"   # "palabra" = fluido | "frase" = espera a que pauses
+interval_ms = 300         # cada cuanto se revisa si hay texto nuevo confirmado
+silence_ms  = 600         # solo en modo "frase"
+max_chunk_s = 12          # solo en modo "frase"

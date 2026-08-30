@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Modelos descargados por faster-whisper (varios GB)
+models/
+*.wav
+*.log
+
+# Config local del usuario, si difiere de la del repo
+config.local.toml
+
+# Posicion guardada del indicador flotante
+.vozflow_ui.json
+
+# Configuracion personal: se crea desde config.example.toml al instalar
+config.toml
+
+# Audio y temporales generados por las pruebas
+tests/audio/
+tests/tmp/

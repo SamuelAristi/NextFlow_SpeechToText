@@ -1,0 +1,17 @@
+# --- ASR local (trae CTranslate2 como dependencia) ---
+faster-whisper>=1.1.0
+
+# --- Captura de audio ---
+sounddevice>=0.4.6
+numpy>=1.26,<2
+
+# --- Hotkey global + envio de Ctrl+V ---
+pynput>=1.7.6
+
+# --- Portapapeles ---
+pyperclip>=1.8.2
+
+# --- Runtime CUDA (Windows: las DLLs quedan en site-packages/nvidia/*/bin) ---
+# CTranslate2 4.5+ requiere cuDNN 9, NO cuDNN 8.
+nvidia-cublas-cu12
+nvidia-cudnn-cu12>=9.0
