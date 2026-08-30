@@ -29,8 +29,12 @@ Si no tienes tarjeta NVIDIA, pruébalo igual: puede que la velocidad te valga.
 **1.** Instala Python. Abre la **Microsoft Store**, busca **Python 3.11** y pulsa Obtener.
 Es gratis y tarda un minuto.
 
-**2.** Descarga este proyecto: botón verde **Code** → **Download ZIP**. Descomprime el ZIP
-donde quieras tenerlo.
+**2.** Descarga este proyecto: botón verde **Code** → **Download ZIP**.
+
+Descomprímelo en una carpeta **corta y cercana a la raíz del disco**, por ejemplo
+`C:\VozFlow`. Esto importa: Windows no admite rutas de más de 260 caracteres, y si lo
+dejas en Descargas dentro de OneDrive con carpetas anidadas, la instalación falla a
+medias. El instalador te avisa si detecta este problema.
 
 **3.** Doble clic en **`instalar.bat`**. Se abrirá una ventana negra que irá descargando
 todo. Tarda varios minutos: déjala trabajar hasta que diga *Listo*.
@@ -78,6 +82,12 @@ Ejecuta **`Diagnostico.bat`**, copia todo lo que salga, y compártelo al pedir a
 informe dice exactamente qué falla.
 
 Los problemas más comunes:
+
+**El instalador dice que la carpeta está demasiado hondo.** Muévela a `C:\VozFlow` y
+vuelve a ejecutar `instalar.bat`. Es una limitación de Windows con las rutas largas.
+
+**Windows dice "protegió tu PC" al abrir el .bat.** Pulsa *Más información* →
+*Ejecutar de todas formas*. Windows avisa así con cualquier script descargado de internet.
 
 **Tarda muchísimo en arrancar la primera vez.** Es normal: está descargando 1,6 GB.
 
